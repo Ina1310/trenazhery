@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сложение трёх чисел</title>
+<style>
+:root {
+  color-scheme: light;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: #18315b;
+  --navy: #163461;
+  --teal: #147b74;
+  --lime: #d1f576;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; display: grid; align-items: center;
+  padding: clamp(6px, 1.8vmin, 16px);
+  background: radial-gradient(ellipse at top right, #def8ae, transparent 50%),
+              radial-gradient(ellipse at bottom left, #bdeee4, transparent 55%), #f3fbf9;
+}
+main {
+  width: min(100%, 990px); margin: auto; padding: clamp(8px, 2vmin, 20px);
+  border: 2px solid #9bded3; border-radius: clamp(13px, 3vmin, 25px);
+  background: #fff; box-shadow: 0 5px #b7e8df;
+  display: grid; gap: clamp(6px, 1.6vmin, 15px);
+}
+h1 { margin: 0; color: var(--navy); text-align: center; font-size: clamp(1.25rem, 4vmin, 2rem); line-height: 1.08; }
+[role=tablist] { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); width: min(100%, 390px); margin: auto; gap: 6px; }
+button, input { font: inherit; }
+button { cursor: pointer; border: 2px solid #83bdb5; border-radius: 10px; background: #ebfaf7; color: var(--navy); font-weight: 800; touch-action: manipulation; }
+button:hover { filter: brightness(.95); }
+button:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px; }
+[role=tab] { min-height: 37px; padding: 4px 7px; }
+[role=tab][aria-selected=true] { color: #fff; background: var(--teal); border-color: var(--teal); }
+#examples { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(5px, 1.5vmin, 14px); }
+.example {
+  --number-size: clamp(1.03rem, 3.9vmin, 2.3rem);
+  min-width: 0; display: flex; align-items: center; justify-content: center;
+  padding: clamp(5px, 1.7vmin, 14px) 4px; border: 2px solid #b4e4dd;
+  border-radius: 13px; background: #f1fcf9;
+  color: var(--navy); font-size: var(--number-size); line-height: 1.04;
+  font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.expression { display: flex; align-items: center; gap: .18em; white-space: nowrap; }
+.column { display: grid; grid-template-columns: .78em 1.35em; align-items: center; justify-items: center; row-gap: .08em; }
+.operand { grid-column: 2; }
+.plus { grid-column: 1; }
+.last { grid-column: 2; }
+.rule { grid-column: 1 / -1; height: 2px; width: 100%; background: var(--navy); margin: .04em 0; }
+.column .answer { grid-column: 2; }
+.answer {
+  width: 1.32em; height: 1.28em; min-height: 31px; padding: 0;
+  border: 2px solid #8eb7d9; border-radius: 7px; background: #fff;
+  text-align: center; color: var(--navy); font-weight: 800; caret-color: var(--navy);
+}
+.answer:focus { outline: 2px solid #1c706a; outline-offset: 2px; }
+.answer[data-state=wrong] { border-color: #c23b51; background: #ffe9ef; color: #971e33; }
+.answer[data-state=correct] { border-color: #3a8a38; background: #dff6b8; color: #275921; }
+#keypad { display: grid; grid-template-columns: repeat(11,minmax(0,1fr)); gap: clamp(3px,1vmin,8px); width: min(100%, 750px); margin: auto; }
+#keypad button { min-height: clamp(33px, 6.6vmin, 50px); padding: 0; font-size: clamp(1rem,3.4vmin,1.5rem); }
+#keypad button { background: #eee5fa; border-color: #b49ad3; color: #4e2c78; }
+#keypad #erase { background: #fff; border-color: #cc5968; color: #18315b; }
+@media (max-width: 560px), (max-width: 900px) and (max-height: 495px) and (orientation: landscape) {
+  #keypad { margin-top: 9px; }
+}
+footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px 14px; }
+#repeat { background: var(--lime); border-color: #8cb235; padding: 4px 14px; min-height: 36px; }
+#status { margin: 0; min-width: 6.5ch; color: var(--teal); font-weight: 800; text-align: center; }
+@media (max-width: 560px) and (orientation: portrait) {
+  #examples { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #keypad { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  #erase { grid-column: span 2; }
+  .example { --number-size: clamp(1rem, 5.2vw, 1.6rem); }
+}
+@media (orientation: landscape) and (max-height: 495px) {
+  #examples { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .example { --number-size: clamp(.8rem, min(2.05vw, 6.7dvh), 1.65rem); }
+  main { gap: 6px; }
+}
+@media (orientation: landscape) and (max-width: 680px) {
+  #examples { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #examples[data-column] { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .example { --number-size: clamp(.9rem, 3vw, 1.4rem); }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  #examples[data-column] { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-height: 450px) and (orientation: portrait) {
+  #examples[data-column] .example { --number-size: 1.1rem; padding-block: 4px; }
+  main { gap: 5px; }
+}
+@media (max-height: 450px) and (max-width: 560px) and (orientation: portrait) {
+  #examples[data-column] { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  #examples[data-column] .example { --number-size: 1rem; padding-inline: 1px; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Сложение трёх чисел</h1>
+<div role="tablist" aria-label="Как записаны примеры">
+  <button type="button" role="tab" id="row" aria-selected="true" aria-controls="practice">В строку</button>
+  <button type="button" role="tab" id="column" aria-selected="false" aria-controls="practice" tabindex="-1">В столбик</button>
+</div>
+<section id="practice" role="tabpanel" aria-labelledby="row">
+  <div id="examples"></div>
+</section>
+<div id="keypad" role="group" aria-label="Цифры для ответа"></div>
+<footer>
+  <button type="button" id="repeat">Повторить</button>
+  <p id="status" role="status"></p>
+</footer>
+</main>
+<script>
+const examples = document.querySelector('#examples');
+const practice = document.querySelector('#practice');
+const keypad = document.querySelector('#keypad');
+const status = document.querySelector('#status');
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const pool = [];
+for (let second = 1; second <= 7; second++) {
+  for (let third = 1; second + third <= 8; third++) {
+    pool.push({second, third, sum: 1 + second + third});
+  }
+}
+
+let problems = [];
+let mode = 'row';
+let responses;
+let inputs;
+let activeIndex = 0;
+
+function newRound() {
+  const available = pool.filter(problem => !problems.includes(problem));
+  for (let i = available.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [available[i], available[j]] = [available[j], available[i]];
+  }
+  problems = available.slice(0, 6);
+  responses = {row: Array(6).fill(''), column: Array(6).fill('')};
+  render();
+}
+
+function state(index) {
+  const answer = responses[mode][index];
+  if (answer === '') return '';
+  return Number(answer) === problems[index].sum ? 'correct' : 'wrong';
+}
+
+function focusAnswer(index) {
+  activeIndex = index;
+  inputs[index].focus({preventScroll: true});
+  inputs[index].select();
+}
+
+function showProgress() {
+  const correct = problems.filter((_,index) => state(index) === 'correct').length;
+  status.textContent = correct === problems.length ? 'Все примеры решены!' : 'Решено ' + correct + ' из ' + problems.length;
+}
+
+function render(focus = true) {
+  practice.setAttribute('aria-labelledby',mode);
+  examples.toggleAttribute('data-column',mode === 'column');
+  examples.replaceChildren();
+  inputs = problems.map(({second,third},index) => {
+    const card = document.createElement('div');
+    card.className = 'example';
+    const equation = document.createElement('div');
+    if (mode === 'row') {
+      equation.className = 'expression';
+      equation.innerHTML = '<span aria-hidden="true">1+' + second + '+' + third + '=</span>';
+    } else {
+      equation.className = 'column';
+      equation.innerHTML = '<span class="operand" aria-hidden="true">1</span><span class="operand" aria-hidden="true">' +
+        second + '</span><span class="plus" aria-hidden="true">+</span><span class="last" aria-hidden="true">' +
+        third + '</span><span class="rule" aria-hidden="true"></span>';
+    }
+    const input = document.createElement('input');
+    input.className = 'answer';
+    input.type = 'text';
+    input.inputMode = 'none';
+    input.autocomplete = 'off';
+    input.setAttribute('aria-label','Пример ' + (index + 1) + '. Один плюс ' + second + ' плюс ' + third);
+    input.value = responses[mode][index];
+    input.dataset.state = state(index);
+    if (state(index) === 'wrong') input.setAttribute('aria-invalid','true');
+    input.addEventListener('focus',() => { activeIndex = index; input.select(); });
+    input.addEventListener('click',() => input.select());
+    input.addEventListener('input',() => setAnswer(index,input.value.replace(/[^0-9]/g,'').slice(-1)));
+    equation.append(input);
+    card.append(equation);
+    examples.append(card);
+    return input;
+  });
+  activeIndex = problems.findIndex((_,index) => state(index) !== 'correct');
+  if (activeIndex === -1) activeIndex = problems.length - 1;
+  if (focus) focusAnswer(activeIndex);
+  showProgress();
+}
+
+function setAnswer(index,value) {
+  responses[mode][index] = value;
+  const input = inputs[index];
+  input.value = value;
+  input.dataset.state = state(index);
+  if (state(index) === 'wrong') input.setAttribute('aria-invalid','true');
+  else input.removeAttribute('aria-invalid');
+  showProgress();
+  if (state(index) === 'correct') {
+    for (let offset = 1; offset < inputs.length; offset++) {
+      const next = (index + offset) % inputs.length;
+      if (state(next) !== 'correct') { focusAnswer(next); return; }
+    }
+  }
+  focusAnswer(index);
+}
+
+function switchTab(tab,focusAnswerField) {
+  if (mode !== tab.id) {
+    mode = tab.id;
+    for (const item of tabs) {
+      item.setAttribute('aria-selected',String(item === tab));
+      item.tabIndex = item === tab ? 0 : -1;
+    }
+    render(focusAnswerField);
+  } else if (focusAnswerField) focusAnswer(activeIndex);
+}
+
+for (const tab of tabs) {
+  tab.addEventListener('click',() => switchTab(tab,true));
+  tab.addEventListener('keydown',event => {
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const target = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(item => item !== tab);
+    switchTab(target,false);
+    target.focus();
+  });
+}
+
+function keypadButton(label, value) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  if (value === '') {
+    button.id = 'erase';
+    button.setAttribute('aria-label','Стереть ответ');
+    button.title = 'Стереть ответ';
+  }
+  button.addEventListener('click',() => setAnswer(activeIndex,value));
+  keypad.append(button);
+}
+for (let digit = 0; digit <= 9; digit++) keypadButton(String(digit),String(digit));
+keypadButton('⌫','');
+document.querySelector('#repeat').addEventListener('click',newRound);
+newRound();
+</script>
+</body>
+</html>
