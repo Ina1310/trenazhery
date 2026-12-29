@@ -16,11 +16,20 @@ ul { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
 a { color: #114e49; background: #ecf7dc; display: block; border-radius: 9px; padding: 9px 12px; line-height: 1.4; text-decoration: none; font-weight: 600; }
 a:hover, a:focus-visible { background: #d9efb4; }
 a:focus-visible { outline: 2px solid #14776f; outline-offset: 2px; }
+h3 { margin: 20px 0 10px; padding-top: 15px; border-top: 1px solid #c3daef; font-size: 1.08rem; color: #164879; scroll-margin-top: 14px; }
+nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+.fresh a, nav a { background:#dceeff; color:#164879; }
+.fresh a:hover, .fresh a:focus-visible, nav a:hover, nav a:focus-visible { background:#bedfff; }
+nav a { font-size:.94rem; }
 </style>
 </head>
 <body>
 <main>
   <h1>Интерактивные задания</h1>
+  <nav aria-label="К новым и обновлённым заданиям">
+    <a href="#math">Новое по математике ↓</a>
+    <a href="#reading">Новое по чтению ↓</a>
+  </nav>
   <div class="groups">
     <section>
       <h2>Математика</h2>
@@ -38,6 +47,9 @@ a:focus-visible { outline: 2px solid #14776f; outline-offset: 2px; }
         <li><a href="slozhenie-treh-chisel.html">Сложение трёх чисел</a></li>
         <li><a href="bolshe-menshe-v-zadachi.html">Составь и реши задачу (больше в, меньше в)</a></li>
         <li><a href="zadachi-na-sravnenie.html">Задачи на сравнение (четыре знака)</a></li>
+      </ul>
+      <h3 id="math">Новые и обновлённые</h3>
+      <ul class="fresh">
         <li><a href="vychitanie-1.html">Вычитание в столбик без перехода</a></li>
         <li><a href="vychitanie-2.html">Вычитание в два шага</a></li>
         <li><a href="vychitanie-3.html">Вычитание в столбик с переходом</a></li>
@@ -50,17 +62,20 @@ a:focus-visible { outline: 2px solid #14776f; outline-offset: 2px; }
       <ul>
         <li><a href="istorii-1.html">Истории уровень 1</a></li>
         <li><a href="istorii-2.html">Истории уровень 2</a></li>
+        <li><a href="naidi-personazha.html">Найди персонажа по описанию</a></li>
+        <li><a href="otvet-na-voprosy-po-tekstu.html">Ответь на вопросы по тексту</a></li>
+        <li><a href="rasstav-predlozheniya.html">Расставь предложения по порядку</a></li>
+        <li><a href="kto-chto-delaet-gde.html">Кто? Что делает? Где?</a></li>
+      </ul>
+      <h3 id="reading">Новые и обновлённые</h3>
+      <ul class="fresh">
         <li><a href="propusk-1.html">Впиши слово — одно предложение</a></li>
         <li><a href="propusk-2.html">Впиши слово — два предложения</a></li>
         <li><a href="vopros-1.html">Ответь на вопрос — одно предложение</a></li>
         <li><a href="vopros-2.html">Ответь на вопрос — два предложения</a></li>
         <li><a href="vyberi-shest.html">Выбери 6 карточек</a></li>
         <li><a href="kto-s-kartinkami.html">Кто? Что делает? Где? — с картинками</a></li>
-        <li><a href="naidi-personazha.html">Найди персонажа по описанию</a></li>
-        <li><a href="otvet-na-voprosy-po-tekstu.html">Ответь на вопросы по тексту</a></li>
         <li><a href="prochitai-i-vyberi-kartinku.html">Прочитай и выбери картинку</a></li>
-        <li><a href="rasstav-predlozheniya.html">Расставь предложения по порядку</a></li>
-        <li><a href="kto-chto-delaet-gde.html">Кто? Что делает? Где?</a></li>
         <li><a href="da-ili-net.html">Да или нет? — 45 картинок</a></li>
       </ul>
     </section>
