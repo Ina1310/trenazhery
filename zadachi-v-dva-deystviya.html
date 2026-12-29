@@ -433,6 +433,12 @@ button:disabled { cursor: default; }
 }
 .step .transfer-number:hover,#task-text .number.second-source:hover{box-shadow:inset 0 0 0 2px var(--second-line)}
 
+</style><style>
+#support-label{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;font-size:15px;font-weight:700;color:#293980;cursor:pointer}
+#support{width:18px;height:18px;accent-color:#4864da;cursor:pointer}
+#summary{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 18px;font-weight:750;color:var(--second-ink)}
+#summary span{white-space:nowrap}
+#summary .number{background:var(--second-bg);color:inherit;border-color:var(--second-line)}
 </style></head>
 <body>
 <main aria-labelledby="title">
@@ -445,11 +451,12 @@ button:disabled { cursor: default; }
   <section class="exercise" aria-label="Задачи в два действия">
     <div class="exercise-top">
       <div class="task-status feedback-sound-row" data-feedback-sound>
-        <div id="progress" role="progressbar" aria-label="Решено задач" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"></div>
+        <div id="progress" role="progressbar" aria-label="Решено задач" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"></div>
       </div>
       <div class="modes" role="group" aria-label="Режим задания">
         <button type="button" class="mode" data-mode="prepare" aria-pressed="true"><span class="mode-icon" aria-hidden="true">1 → 2</span>Пошагово</button>
         <button type="button" class="mode" data-mode="train" aria-pressed="false"><span class="mode-icon" aria-hidden="true">1 и 2</span>Оба действия</button>
+        <label id="support-label"><input type="checkbox" id="support">Опора</label>
       </div>
     </div>
     <div id="play">
@@ -463,7 +470,7 @@ button:disabled { cursor: default; }
       <div class="task-panel"><div class="work"><div id="steps"></div><div class="keys" id="keys" role="group" aria-label="Цифры для ввода"></div></div><div class="action-row"><p id="feedback" role="status"></p><button id="next" class="advance" type="button" hidden>Дальше</button></div></div>
     </div>
     <div class="completion" id="completion" hidden>
-      <h2>Все 12 задач выполнены!</h2>
+      <h2>Все 15 задач выполнены!</h2>
       <button class="advance" id="restart" type="button">Начать заново</button>
     </div>
   </section>
@@ -742,7 +749,7 @@ const taskFeedback = (() => {
 })();
 </script>
 <script>
-const tasks = [{"first":"Оли","second":"Кати","known":3,"delta":2,"sign":"plus","noun":"наклейки","plural":"наклеек","art":4,"found":5,"total":8},{"first":"Ани","second":"Лены","known":4,"delta":3,"sign":"plus","noun":"карандаша","plural":"карандашей","art":5,"found":7,"total":11},{"first":"Даши","second":"Веры","known":2,"delta":4,"sign":"plus","noun":"мяча","plural":"мячей","art":14,"found":6,"total":8},{"first":"Лизы","second":"Нины","known":5,"delta":2,"sign":"plus","noun":"конфет","plural":"конфет","art":8,"found":7,"total":12},{"first":"Маши","second":"Сони","known":3,"delta":3,"sign":"plus","noun":"кубика","plural":"кубиков","art":2,"found":6,"total":9},{"first":"Тани","second":"Иры","known":6,"delta":2,"sign":"plus","noun":"книг","plural":"книг","art":13,"found":8,"total":14},{"first":"Оли","second":"Кати","known":5,"delta":2,"sign":"minus","noun":"наклеек","plural":"наклеек","art":4,"found":3,"total":8},{"first":"Ани","second":"Лены","known":7,"delta":3,"sign":"minus","noun":"карандашей","plural":"карандашей","art":5,"found":4,"total":11},{"first":"Даши","second":"Веры","known":6,"delta":2,"sign":"minus","noun":"мячей","plural":"мячей","art":14,"found":4,"total":10},{"first":"Лизы","second":"Нины","known":8,"delta":3,"sign":"minus","noun":"конфет","plural":"конфет","art":8,"found":5,"total":13},{"first":"Маши","second":"Сони","known":6,"delta":4,"sign":"minus","noun":"кубиков","plural":"кубиков","art":2,"found":2,"total":8},{"first":"Тани","second":"Иры","known":9,"delta":4,"sign":"minus","noun":"книг","plural":"книг","art":13,"found":5,"total":14}];
+const tasks = [{"first":"Оли","second":"Кати","known":3,"delta":2,"sign":"plus","noun":"наклейки","plural":"наклеек","art":4,"found":5,"total":8},{"first":"Ани","second":"Лены","known":4,"delta":3,"sign":"plus","noun":"карандаша","plural":"карандашей","art":5,"found":7,"total":11},{"first":"Даши","second":"Веры","known":2,"delta":4,"sign":"plus","noun":"мяча","plural":"мячей","art":14,"found":6,"total":8},{"first":"Лизы","second":"Нины","known":5,"delta":2,"sign":"plus","noun":"конфет","plural":"конфет","art":8,"found":7,"total":12},{"first":"Маши","second":"Сони","known":3,"delta":3,"sign":"plus","noun":"кубика","plural":"кубиков","art":2,"found":6,"total":9},{"first":"Тани","second":"Иры","known":6,"delta":2,"sign":"plus","noun":"книг","plural":"книг","art":13,"found":8,"total":14},{"first":"Оли","second":"Кати","known":5,"delta":2,"sign":"minus","noun":"наклеек","plural":"наклеек","art":4,"found":3,"total":8},{"first":"Ани","second":"Лены","known":7,"delta":3,"sign":"minus","noun":"карандашей","plural":"карандашей","art":5,"found":4,"total":11},{"first":"Даши","second":"Веры","known":6,"delta":2,"sign":"minus","noun":"мячей","plural":"мячей","art":14,"found":4,"total":10},{"first":"Лизы","second":"Нины","known":8,"delta":3,"sign":"minus","noun":"конфет","plural":"конфет","art":8,"found":5,"total":13},{"first":"Маши","second":"Сони","known":6,"delta":4,"sign":"minus","noun":"кубиков","plural":"кубиков","art":2,"found":2,"total":8},{"first":"Тани","second":"Иры","known":9,"delta":4,"sign":"minus","noun":"книг","plural":"книг","art":13,"found":5,"total":14},{"first":"Вики","second":"Юли","known":4,"delta":1,"sign":"plus","noun":"наклейки","plural":"наклеек","art":4,"found":5,"total":9},{"first":"Полины","second":"Алисы","known":7,"delta":2,"sign":"minus","noun":"кубиков","plural":"кубиков","art":2,"found":5,"total":12},{"first":"Киры","second":"Милы","known":5,"delta":3,"sign":"plus","noun":"книг","plural":"книг","art":13,"found":8,"total":13}];
 const $=id=>document.getElementById(id);
 const modes=[...document.querySelectorAll('.mode')];
 const modesState={prepare:newRound(),train:newRound()};
@@ -802,7 +809,9 @@ function step(index,prompt){
  const signs=['+','−'].map(value=>{
   const el=button(value,'choice');
   el.setAttribute('aria-label',label+(value==='+'?'Плюс':'Минус'));
-  el.onclick=()=>{round.signs[index]=value;check();};
+  el.onclick=()=>{
+    if(value!==(index===0&&task.sign!=='plus'?'−':'+'))window.sfMark?.(round,round.index,'знак '+(index+1));
+    round.signs[index]=value;check();};
   return el;
  });
  choices.append(...signs);
@@ -815,7 +824,7 @@ function copyOperand(number,stepIndex){
  const first=stepIndex*3,second=first+1;
  const position=active===first||active===second?active:round.values[first]===''?first:second;
  if(fields[position].disabled)return;
- updateValue(position,String(number));
+ updateValue(position,String(number),true);
 }
 function numberChip(number){
  const chip=button(String(number),'number');
@@ -823,16 +832,26 @@ function numberChip(number){
  chip.onclick=()=>copyOperand(number,null);
  return chip;
 }
-function updateValue(index,value){
+function updateValue(index,value,fromCard=false){
  activate(index);
  const stepIndex=index<3?0:1;
+ 
+ const old=round.values[index];
  round.values[index]=value;fields[index].value=value;
+ const partial=needsDigit(index);
+ if(value&&old!==value&&(fromCard||value.length>=old.length)&&!partial&&!validNumbers()[index]){
+   window.sfMark?.(round,round.index,['число 1','число 1','итог 1','число 2','число 2','итог 2','ответ'][index]);
+ }
  if([0,1,3,4].includes(index)&&validNumbers()[index]){
   const base=stepIndex*3;
   if(index===base&&!round.values[base+1])activate(base+1);
   else if(round.values[base]&&round.values[base+1])activate(base+2);
  }
  check();
+}
+function needsDigit(index){
+ const expected=[task.known,task.delta,task.found,task.known,task.found,task.total,task.total];
+ return round.values[index].length===1&&expected[index]>=10;
 }
 function validNumbers(){
  const values=round.values.map(value=>value===''?null:Number(value));
@@ -869,12 +888,13 @@ function check(){
  round.firstComplete=first;
  round.secondComplete=second;
  groups[1].hidden=finalRow.hidden=!available;
+ $('summary').hidden=mode!=='prepare'||!first||!$('support').checked;
  const expected=[task.sign==='plus'?'+':'−','+'];
  let error=false;
  fields.forEach((el,index)=>{
   const enabled=index<3||available;
   el.disabled=!enabled;
-  const invalid=enabled&&round.values[index]!==''&&!correct[index];
+  const invalid=enabled&&round.values[index]!==''&&!correct[index]&&!needsDigit(index);
   el.classList.toggle('correct',correct[index]);
   if(invalid)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
   error ||= invalid;
@@ -902,7 +922,7 @@ function check(){
  $('feedback').textContent=round.solved?'Верно!':error?'Исправь красные клетки.':first&&mode==='prepare'?'Первое действие верно.':'';
  $('feedback').className=round.solved?'correct':error?'incorrect':'';
  progress();
- if(round.solved&&!wasSolved){
+ if(round.solved&&!wasSolved){window.skillForgePage?.(round,round.index,mode==='prepare'?'Пошагово':'Оба действия');
   if(round.index===tasks.length-1)taskFeedback.finish();
   else taskFeedback.correct();
  }
@@ -913,6 +933,7 @@ function draw(){
  round=modesState[mode];task=round.order[round.index];
  modes.forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===mode)));
  $('play').dataset.mode=mode;
+ $('support-label').hidden=mode!=='prepare'||!task;
  $('play').hidden=!task;$('completion').hidden=!!task;
  if(!task){progress();return;}
  knownChip=numberChip(task.known);
@@ -921,6 +942,15 @@ function draw(){
  $('illustration').style.backgroundPosition=(task.art%4)*100/3+'% '+Math.floor(task.art/4)*100/3+'%';
  fields=[];signButtons=[];signDisplay=[];resultSources={};
  groups=[step(0,'Сколько '+task.plural+' у '+task.second+'?'),step(1,cue('Сколько всего?'))];
+ const summary=document.createElement('div');
+ summary.id='summary';
+ for(const [name,value] of [[task.first,task.known],[task.second,task.found]]){
+  const item=document.createElement('span'),chip=numberChip(value);
+  chip.onclick=()=>copyOperand(value,1);
+  item.append('У '+name+' — ',chip);
+  summary.append(item);
+ }
+ groups[1].prepend(summary);
  finalRow=document.createElement('div');finalRow.className='final-answer';
  finalRow.append('Ответ:',field(6,'Ответ задачи'),task.plural);
  $('steps').replaceChildren(...groups,finalRow);
@@ -936,6 +966,7 @@ for(const digit of [...'0123456789','⌫']){
  };
  $('keys').append(el);
 }
+ $('support').onchange=()=>check();
 for(const el of modes)el.onclick=()=>{mode=el.dataset.mode;draw();};
 $('next').onclick=()=>{
  if(!round.solved)return;

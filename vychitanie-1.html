@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вычитание без перехода</title>
+<style>
+
+
+:root {
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: #2c1950;
+  background: #eee4ff;
+  --violet: #7438da;
+  --violet-deep: #5320a6;
+  --lime: #d1fe17;
+}
+* { box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 6% 9%, #faf4ff 0, transparent 47%),
+    radial-gradient(ellipse at 98% 100%, #c4f7ed 0, transparent 45%),
+    #eee4ff;
+}
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  width: clamp(80px, 17vw, 232px);
+  aspect-ratio: 1;
+}
+body::before {
+  top: 7%;
+  left: 6%;
+  border: clamp(10px, 1.7vw, 26px) solid #d8b8ff;
+  border-radius: 41% 59% 57% 43%;
+  transform: rotate(-24deg);
+}
+body::after {
+  right: 5%;
+  bottom: 8%;
+  border-radius: 40% 60% 50% 50%;
+  background:
+    radial-gradient(circle at 78% 16%, #b8e700 0 4%, transparent 4.5%),
+    radial-gradient(circle at 30% 18%, #a16cf1 0 5%, transparent 5.5%),
+    radial-gradient(ellipse at 56% 67%, #a0eddf 0 44%, transparent 44.5%);
+  transform: rotate(-12deg);
+}
+main {
+  width: min(100%, 730px);
+  text-align: center;
+  background: #faf6ff;
+  border: 3px solid #fff;
+  border-radius: 34px;
+  box-shadow: 0 7px 0 #d7c0f7, 0 23px 55px #5320a620;
+}
+.top {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 15px 14px 9px;
+}
+h1 {
+  margin: 0;
+  color: var(--violet-deep);
+  font-size: clamp(28px, 5.5vw, 46px);
+  line-height: 1.04;
+  font-weight: 900;
+  letter-spacing: -.035em;
+}
+p { margin: 0; }
+#progress {
+  width: fit-content;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: #ead8ff;
+  color: var(--violet-deep);
+  font-size: 14px;
+  line-height: 1.15;
+  font-weight: 750;
+}
+
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
+.exercise { padding: 0 clamp(8px, 3vw, 25px) 14px; }
+h1 { font-size: clamp(24px, 4.6vw, 39px); }
+#instruction { margin: 0 0 11px; font-size: clamp(15px, 2.6vw, 18px); font-weight: 750; }
+.examples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(9px, 1.7vw, 16px); }
+.example {
+  display: grid;
+  justify-content: center;
+  padding: 16px 4px;
+  border: 2px solid #e0ccfc;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 3px 0 #eee3fd;
+}
+.column {
+  display: grid;
+  grid-template-columns: .6em repeat(2, .95em);
+  align-items: center;
+  justify-items: end;
+  color: #2c1950;
+  font-size: clamp(34px, 5vw, 49px);
+  font-weight: 850;
+  line-height: 1.02;
+}
+.first, .second {
+  grid-column: 2 / 4;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  justify-items: center;
+  width: 100%;
+}
+.first { grid-row: 2; }
+.symbol { grid-column: 1; grid-row: 3; justify-self: start; }
+.second { grid-row: 3; }
+.rule { grid-column: 1 / -1; grid-row: 4; width: 100%; height: 3px; margin: 3px 0 4px; background: #5320a6; border-radius: 2px; }
+.answer {
+  grid-row: 5;
+  justify-self: center;
+  width: .88em;
+  height: 1.33em;
+  padding: 0;
+  border: 2px solid #c8a7f3;
+  border-radius: 8px;
+  background: #f8f1ff;
+  color: #2c1950;
+  text-align: center;
+  font: inherit;
+}
+.answer.carry {
+  grid-column: 2;
+  grid-row: 1;
+  width: .94em;
+  height: 1.02em;
+  margin-bottom: 3px;
+  border-color: #3562c4;
+  border-radius: 6px;
+  background: #edf4ff;
+  color: #214aae;
+  caret-color: #214aae;
+  font-size: .86em;
+}
+.answer.carry.correct { background: #edf4ff; border-color: #3562c4; }
+.answer.carry[aria-invalid="true"] { background: #ffd1d8; border-color: #a81930; }
+.tens { grid-column: 2; }
+.units { grid-column: 3; }
+.answer:disabled { background: #f8f5fb; }
+.answer:focus-visible, #next:focus-visible, #restart:focus-visible { outline: 2px solid var(--violet-deep); outline-offset: 2px; }
+.answer[aria-invalid="true"] { border-color: #c92d42; background: #ffe4e8; }
+.answer.correct { border-color: #388331; background: #eaff9a; }
+#next, #restart {
+  min-height: 38px;
+  padding: 6px 17px;
+  border: 2px solid #719500;
+  border-bottom-width: 5px;
+  border-radius: 13px;
+  background: var(--lime);
+  color: #273600;
+  font-weight: 850;
+}
+#next { margin-top: 12px; }
+#next[hidden] { display: inline-block; visibility: hidden; }
+.completion { padding: 10px 12px 20px; }
+.completion h2 { margin: 0 0 12px; }
+
+.column:not(:has(.units)){grid-template-columns:.7em 1em .7em}
+[hidden]{display:none!important}
+body{padding:6px}
+main{width:min(100%,770px);border-radius:24px}
+.top{padding:10px 6px 6px}
+h1{font-size:clamp(19px,4vw,32px)}
+.exercise{padding:0 2% 10px}
+.examples{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.3vh,12px)}
+.example{padding:clamp(3px,1vh,10px) 0}
+.column{font-size:min(48px,10vw,6.5dvh);justify-items:center}
+.symbol{justify-self:center}
+.answer{height:1.12em;caret-color:#5320a6}
+.answer:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.answer.correct{background:#eaff9a}
+.active{border-color:#9063dc}
+.current{outline:3px solid #7438da!important;outline-offset:1px}
+.note{grid-row:1;grid-column:2;color:#c21e39;font-size:.78em;line-height:1.1;height:1.1em;white-space:nowrap}
+.expanded{grid-column:3;color:#214aae}
+button.carry{cursor:pointer}
+button.carry:disabled{cursor:default}
+.muted{color:#aea5bd}
+#instruction{margin:0 0 7px;min-height:1.3em}
+#keys{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px auto 8px}
+#keys button{padding:0;background:white;color:#5320a6;border:2px solid #c8a7f3;border-bottom-width:4px;border-radius:9px;font-size:clamp(18px,4vh,28px);height:clamp(36px,7vh,54px);font-weight:bold}
+#keys button:active{background:#eaff9a}
+#keys button:disabled{opacity:.55}
+footer{display:flex;align-items:center;justify-content:center;gap:16px}
+@media(max-height:520px) and (min-width:650px){
+.examples{grid-template-columns:repeat(6,minmax(0,1fr))}
+.column{font-size:min(4.9vw,10dvh)}
+.top{padding:3px} h1{font-size:20px}
+#keys{margin:6px 0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main>
+<header class="top"><h1>Вычитание без перехода</h1></header>
+<section class="exercise">
+<p id="instruction" aria-live="polite"></p>
+<div class="examples"></div>
+<div id="keys"></div>
+<footer><p id="progress" role="status"></p><button id="restart">Повторить</button></footer>
+</section></main>
+<script>
+const level=1, $=s=>document.querySelector(s),board=$('.examples'),keys=$('#keys'),again=$('#restart');
+let previous=[],cards,i,phase,target;
+function sample(pool,n){
+ const fresh=pool.filter(([a,b])=>!previous.includes(a+':'+b));
+ return Array.from({length:n},()=>fresh.splice(Math.floor(Math.random()*fresh.length),1)[0]);
+}
+function generate(){
+ const regular=[],zero=[],chain=[],borrow=[];
+ for(let a=3;a<=99;a++){
+  for(let b=1;b<a;b++){
+   if(a<=9&&a-b>=2)chain.push([a,b]);
+   if(b<10||a-b<10)continue;
+   if(a%10<b%10){if(a%10)borrow.push([a,b]);}
+   else if(a%10)(b%10?regular:zero).push([a,b]);
+  }
+ }
+ if(level===1)return [...sample(regular,3),...sample(zero,3)];
+ if(level===2)return sample(chain,6);
+ return sample(borrow,6);
+}
+function start(){
+ const list=generate();
+ previous=list.map(x=>x.join(':'));
+ board.replaceChildren();
+ cards=list.map(([a,b])=>{
+  const el=document.createElement('div');el.className='example';
+  const chain=level===2;
+  el.innerHTML='<div class="column">'+
+  (level===3?'<button class="answer carry" aria-label="Разменять десяток" disabled></button><span class="note expanded" hidden></span>':'')+
+  (chain?'<span class="note">−1</span>':'')+
+  '<span style="grid-area:2/2">'+(chain?a:Math.floor(a/10))+'</span>'+
+  (chain?'':'<span class="ones" style="grid-area:2/3">'+a%10+'</span>')+
+  '<span class="symbol">−</span><span style="grid-area:3/2">'+(chain?b:Math.floor(b/10))+'</span>'+
+  (chain?'':'<span style="grid-area:3/3">'+b%10+'</span>')+
+  '<div class="rule"></div>'+
+  (chain?'':'<input class="answer units" aria-label="Единицы" inputmode="none" disabled>')+
+  '<input class="answer tens" inputmode="none" aria-label="'+(chain?'Ответ':'Десятки')+'" disabled></div>';
+  board.append(el);
+  const find=s=>el.querySelector(s);
+  el.querySelectorAll('input').forEach(f=>{
+   f.autocomplete='off';
+   f.oninput=()=>{const d=f.value.slice(-1);f.value='';if(/^\d$/.test(d))enter(+d)};
+   f.onclick=()=>f.select();
+  });
+  const carry=find('.carry');
+  if(carry)carry.onclick=exchange;
+  return {a,b,el,carry,units:find('.units'),tens:find('.tens'),expanded:find('.expanded')};
+ });
+ i=0;begin();
+}
+function begin(){
+ phase=level===3?'carry':level===2?'tens':'units';
+ update();
+}
+function update(){
+ target?.classList.remove('current');
+ const c=cards[i];
+ target=c?.[phase];
+ $('#progress').textContent='Решено '+i+' из 6';
+ for(const k of keys.children)k.disabled=!c||phase==='carry';
+ $('#instruction').textContent=!c?'Все примеры решены!':phase==='carry'?'Нажми на синюю клетку над десятками.':level===2?'Сначала вычти 1, потом нижнее число.':phase==='units'?'Впиши единицы.':level===3?'Вычти 1, затем нижнюю цифру десятков.':'Впиши десятки.';
+ if(!c){again.focus({preventScroll:true});return}
+ c.el.classList.add('active');
+ target.disabled=false;target.classList.add('current');target.focus({preventScroll:true});
+}
+function exchange(){
+ const c=cards[i];
+ if(!c||phase!=='carry')return;
+ c.carry.hidden=true;
+ c.expanded.hidden=false;c.expanded.innerHTML='<span>1</span>'+c.a%10;
+ c.el.querySelector('.ones').classList.add('muted');
+ phase='units';update();
+}
+function enter(d){
+ const c=cards[i];if(!c||phase==='carry')return;
+ const result=c.a-c.b-(level===2?1:0);
+ const expected=phase==='units'?result%10:level===2?result:Math.floor(result/10);
+ target.value=d;
+ if(d!==expected){
+  target.setAttribute('aria-invalid','true');target.focus({preventScroll:true});target.select();return;
+ }
+ target.removeAttribute('aria-invalid');target.classList.add('correct');target.disabled=true;
+ if(phase==='units'){
+  if(level===3){
+   const one=c.expanded.firstChild,from=one.getBoundingClientRect();
+   const note=document.createElement('span');note.className='note';note.append('−',one);
+   c.carry.replaceWith(note);c.expanded.hidden=true;c.el.querySelector('.ones').classList.remove('muted');
+   const to=one.getBoundingClientRect();
+   if(one.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    one.style.display='inline-block';
+    one.animate([{transform:'translate('+(from.left-to.left)+'px,0)',color:'#214aae'},{transform:'translate(0,0)',color:'#c21e39'}],{duration:360,easing:'ease-out'});
+   }
+  }
+  phase='tens';update();
+ }else{c.el.classList.remove('active');i++;begin()}
+}
+for(const d of '1234567890'){
+ const key=document.createElement('button');key.textContent=d;
+ key.onpointerdown=e=>e.preventDefault();key.onclick=()=>enter(+d);keys.append(key);
+}
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||!target)return;
+ if(/^\d$/.test(e.key)){e.preventDefault();if(!e.repeat)enter(+e.key)}
+});
+board.onclick=()=>target?.focus({preventScroll:true});
+again.onclick=start;
+start();
+</script></html>

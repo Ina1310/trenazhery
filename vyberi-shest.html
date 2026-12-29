@@ -1,0 +1,191 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Выбери шесть карточек</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9f8f4;color:#163355;font-family:"Trebuchet MS",system-ui,sans-serif;display:grid;min-height:100dvh;place-items:center;padding:1vmin}
+main{width:min(100%,1560px);background:white;border:2px solid #91cec4;border-radius:22px;padding:clamp(8px,1.8vmin,20px);display:grid;gap:clamp(6px,1.6vh,18px);box-shadow:0 4px #c2e6dd}
+button{cursor:pointer;font:inherit;font-weight:750;color:inherit;touch-action:manipulation;border-radius:12px;border:2px solid #91cec4;background:white;padding:.36em .65em}
+button:focus-visible{outline:3px solid #315da6;outline-offset:2px}
+button:disabled{opacity:1;cursor:default}
+nav,#modes,footer,header{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1vw,14px)}
+nav{font-size:clamp(15px,min(2.2vw,3.1vh),25px)}
+nav button[aria-pressed=true]{background:#d8f685;border-color:#729b3b}
+#modes{font-size:clamp(14px,2.45vh,21px)}
+#modes button{background:#f5f8ff;border-color:#c5d4eb}
+#modes button[aria-pressed=true]{background:#295987;color:white;border-color:#295987}
+header{position:relative;min-height:6vh}
+h1{font-size:clamp(25px,5vh,48px);color:#11574e;margin:0;line-height:1.13}
+#score{position:absolute;right:1%;display:flex;align-items:center;gap:8px;font-size:clamp(16px,3vh,24px);font-weight:bold}
+#score i{width:clamp(12px,1.45vw,22px);aspect-ratio:1;border-radius:50%;background:#e2eee9;border:1px solid #bed7cc}
+#score .filled{background:#73b64c;border-color:#438832}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.45vmin,16px)}
+.card{position:relative;display:flex;align-items:center;justify-content:center;gap:.35em;height:clamp(76px,19vh,222px);font-size:clamp(16px,min(2.03vw,4vh),33px);padding:4px;box-shadow:0 3px #deefec;line-height:1.15}
+.card svg{width:min(7vw,12vh,122px);height:auto;flex:none}
+main[data-mode=picture] .card svg{width:min(17vw,15vh,165px)}
+main[data-mode=text] .card{font-size:clamp(18px,min(2.85vw,5vh),42px)}
+main[data-mode=picture] .label,main[data-mode=text] svg{display:none}
+.card.ok{background:#eeffda;border-color:#79ad49;box-shadow:none}
+.card.ok:after{content:'✓';position:absolute;top:3px;right:5px;color:#39711f;font-size:clamp(15px,3vh,26px)}
+.card.error{border-color:#ca6376;background:#fff0f2}
+footer{min-height:clamp(38px,6vh,65px);font-size:clamp(15px,2.6vh,24px);font-weight:750}
+#msg{color:#3e685f;text-align:center}
+#msg.error{color:#a02743}
+#again{background:#d8f685;border-color:#7da44b}
+#next{color:white;background:#087266;border-color:#075f55}
+@media(max-width:950px),(orientation:portrait){
+.card{flex-direction:column;gap:3px;font-size:clamp(15px,2.38vw,24px)}
+.card svg{width:min(11vw,10vh)}
+}
+@media(orientation:portrait){
+#grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{height:14.5dvh;font-size:clamp(14px,3.65vw,26px)}
+.card svg{width:min(14vw,9dvh)}
+main[data-mode=picture] .card svg{width:min(22vw,11dvh)}
+main[data-mode=text] .card{font-size:clamp(15px,4.2vw,30px)}
+nav,#modes{font-size:clamp(13px,3.4vw,20px);flex-wrap:wrap}
+button{padding:.45em .38em}
+#score i{display:none}
+footer{flex-wrap:wrap}
+}
+@media(max-height:540px) and (orientation:landscape){
+main{gap:4px;padding:5px}
+.card{height:17vh;min-height:0;flex-direction:row;font-size:2vw}
+.card svg{width:10vh}
+nav,#modes,footer{font-size:14px}
+footer{min-height:28px}
+button{padding:3px 7px}
+h1{font-size:22px}
+}
+</style>
+<main data-mode="both">
+<nav aria-label="Вопросы"><button>Кто?</button><button>Что делает?</button><button>Где?</button><button>Какой?</button></nav>
+<div id="modes" role="group" aria-label="Вид карточек"><button data-mode="text">Слово</button><button data-mode="both">Слово + картинка</button><button data-mode="picture">Картинка</button></div>
+<header><h1></h1><div id="score" role="status"></div></header>
+<div id="grid"></div>
+<footer><span id="msg" role="status"></span><button id="again" hidden>Повторить</button><button id="next" hidden>Дальше</button></footer>
+</main><script>
+const icons={
+'олень':'<path d="M22 24Q9 15 14 4M14 15L5 9M42 24Q55 15 50 4M50 15L59 9" stroke="#734429" stroke-width="5" fill="none"/><path fill="#cf8037" d="M22 27Q-4 12 5 31L17 38M42 27Q68 12 59 31L47 38"/><ellipse cx="32" cy="38" rx="18" ry="22" fill="#df9247"/><ellipse cx="32" cy="49" rx="13" ry="11" fill="#fff0cc" stroke="none"/><circle cx="24" cy="36" r="2"/><circle cx="40" cy="36" r="2"/><ellipse cx="32" cy="46" rx="5" ry="3"/>',
+'кот':'<path fill="#ffa331" d="M9 27L8 6L24 17Q32 14 40 17L56 6L55 27C75 69 -11 69 9 27Z"/><path stroke="#bb5617" stroke-width="4" d="M25 19L26 24M32 18V26M39 19L38 24"/><circle cx="23" cy="34" r="2.4"/><circle cx="41" cy="34" r="2.4"/><ellipse cx="32" cy="46" rx="15" ry="9" fill="#fff8de" stroke="none"/><path d="M29 41H35L32 44Z M32 44Q28 51 24 46 M32 44Q36 51 40 46 M15 42L3 39M15 47L4 49M49 42L61 39M49 47L60 49" />',
+'тётя':'<path fill="#8e4f30" d="M6 48Q10 40 9 27C5 -4 59 -6 55 28Q54 42 59 48Q34 60 6 48Z"/><path fill="#9957bc" d="M10 61Q11 44 32 44T54 61Z"/><path fill="#ffdbb4" d="M14 26Q29 24 35 13Q38 22 50 25C52 58 12 58 14 26Z"/><circle cx="24" cy="30" r="1.7"/><circle cx="40" cy="30" r="1.7"/><path fill="none" d="M26 38Q32 44 38 38"/>',
+'бежит':'<circle cx="42" cy="10" r="7"/><path fill="none" stroke-width="7" d="M13 29L24 18L36 22L45 32L58 22M35 22L25 37L39 44L47 59M26 36L18 49L5 45"/><path d="M3 13H15M2 20H9"/>',
+'спит':'<path stroke-width="5" fill="none" d="M5 22V57M6 47H59V57"/><circle cx="16" cy="34" r="6"/><path d="M26 41V30H48Q59 30 59 41Z"/><path fill="none" stroke="#3678b2" stroke-width="3.5" d="M22 15H30L22 23H30M39 5H53L39 19H53"/>',
+'читает':'<circle cx="32" cy="16" r="11"/><path fill="#4c9c75" d="M5 27L32 35L59 27V50L32 60L5 50Z"/><path stroke="white" d="M32 37V57M12 36L24 40M12 42L24 46M40 40L52 36M40 46L52 42"/><circle cx="6" cy="40" r="4"/><circle cx="58" cy="40" r="4"/>',
+'в лесу':'<path stroke="#844f2c" stroke-width="6" d="M14 55V40M50 55V40M32 60V40"/><path fill="#77bf56" d="M14 15L2 45H26ZM50 15L38 45H62Z"/><path fill="#23965b" d="M32 3L19 26H24L13 48H51L40 26H45Z"/>',
+'на подушке':'<ellipse cx="32" cy="49" rx="29" ry="7" fill="#cae1fa" stroke="none"/><path fill="#6db9fb" d="M7 22Q0 10 13 14Q32 8 51 14Q64 10 57 22Q62 32 57 42Q64 55 51 50Q32 56 13 50Q0 55 7 42Q2 32 7 22Z"/><path fill="none" stroke="#e9faff" stroke-width="4" d="M14 23Q30 16 46 21"/>',
+'на скамейке':'<path stroke-width="5" d="M13 19V55M51 19V55M10 45H54"/><g fill="#db9045"><rect x="6" y="12" width="52" height="10" rx="2"/><rect x="6" y="24" width="52" height="9" rx="2"/><rect x="2" y="37" width="60" height="8" rx="2"/></g>'
+};
+
+const symbols={'снеговик':'⛄','санта':'🎅','тим':'👦','девочка':'👧','собака':'🐶','кролик':'🐰','попугай':'🦜','енот':'🦝','медведь':'🐻','дома':'🏠','у ёлки':'🎄','в фонтане':'⛲','на санках':'🛷'};
+for(const [name,symbol] of Object.entries(symbols))icons[name]='<text x="32" y="51" font-size="51" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji" text-anchor="middle" stroke="none">'+symbol+'</text>';
+const line=d=>'<path d="'+d+'" fill="none" stroke-width="5" />';
+const head=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="7"/>';
+const ground='<path fill="#7dc857" d="M3 54Q32 42 61 54V60H3Z"/>';
+const house='<path fill="#eab472" d="M10 26H54V58H10Z"/><path fill="#e85b42" d="M3 29L32 4L61 29Z"/>';
+const trees='<path fill="#629c46" d="M12 54V30H16V54M47 54V30H51V54"/><g fill="#75be59"><circle cx="14" cy="24" r="12"/><circle cx="49" cy="21" r="13"/></g>';
+Object.assign(icons,{
+'пряник':'<circle cx="32" cy="32" r="28" fill="#c87832"/><circle cx="32" cy="32" r="23" fill="none" stroke="white" stroke-dasharray="6 3"/><circle cx="23" cy="27" r="2"/><circle cx="41" cy="27" r="2"/><path d="M20 37Q32 53 44 37" stroke="white" stroke-width="4" fill="none"/>',
+'стоит':head(32,9)+line('M32 20V39L25 57M32 39L39 57M18 36L22 21H42L46 36M10 61H54'),
+'рисует':'<rect x="5" y="12" width="46" height="46" rx="4" fill="#fff7da"/><path fill="#ffc440" d="M23 35L50 4L60 13L32 43L17 49Z"/><path d="M17 49L21 40L26 46Z"/><path d="M10 30Q23 16 12 44" stroke="#df4438" fill="none" stroke-width="4"/>',
+'катается':head(36,9)+line('M32 20L25 33L40 40L45 51M14 26L30 19L48 28M22 34L11 44M8 55H53L59 49')+'<path d="M2 12H18M6 18H12"/>',
+'едет':head(32,9)+'<g fill="none" stroke-width="4"><circle cx="14" cy="46" r="11"/><circle cx="50" cy="46" r="11"/></g>'+line('M28 19L19 32L33 38L29 52M28 19L42 26H48M50 46L42 26'),
+'пьёт':head(24,15)+line('M13 56L22 30L35 42L47 26')+'<path fill="#67bdf3" d="M31 18L49 8L56 23L43 31Z"/>',
+'лежит':head(11,34)+line('M23 38H57M21 33L37 32M5 47H60'),
+'прячется':head(22,18)+line('M22 29L14 51M19 32L35 26')+'<path fill="#76b85b" d="M24 57Q19 38 33 36Q36 17 52 30Q65 34 59 57Z"/>',
+'купается':head(30,17)+line('M6 25L19 36H43L57 24M30 29V41')+'<path fill="none" stroke="#299dd7" stroke-width="5" d="M4 44Q11 37 18 44T32 44T46 44T60 44M4 55Q11 48 18 55T32 55T46 55T60 55"/>',
+'прыгает':head(32,10)+line('M10 8L25 22H39L54 8M32 22V34L19 43L9 36M32 34L45 43L55 36')+'<path d="M12 59H52M32 53V42M27 47L32 42L37 47" stroke-width="3" fill="none"/>',
+'во дворе':ground+'<path fill="#ecc590" d="M3 42V22L10 15L17 22V42M25 42V22L32 15L39 22V42M47 42V22L54 15L61 22V42"/><path d="M2 29H62" stroke-width="4"/><circle cx="30" cy="48" r="11" fill="#ef6549"/>',
+'на катке':'<ellipse cx="32" cy="49" rx="30" ry="12" fill="#99e3ff"/><path fill="#edf7ff" d="M12 7H33L35 25L52 31Q60 34 53 41H12Z"/>'+line('M20 42V49M43 42V49M11 50H52L57 46'),
+'на качелях':'<path d="M4 59L14 6H51L60 59M20 6V43M45 6V43" fill="none" stroke-width="4"/><rect x="15" y="41" width="35" height="8" fill="#ffb733"/>',
+'на горке':line('M47 54V12H60V54M47 25H60M47 38H60')+'<path fill="#ed6041" d="M3 48Q20 48 29 19Q32 9 47 10V21Q39 21 36 32Q25 59 3 58Z"/>',
+'по дорожке':ground+'<path fill="#9cd26b" d="M2 22H62V60H2Z"/><path fill="#ffdb92" d="M28 22Q55 31 6 60H54Q59 42 35 22Z"/>',
+'в будке':house+'<path d="M21 58V43A11 11 0 0 1 43 43V58Z"/>',
+'под кустом':'<path fill="#69b84c" d="M4 44Q-1 23 15 23C16 0 46 2 48 21Q66 22 60 44H45Q32 25 19 44Z"/><path d="M32 40V58M25 51L32 58L39 51" stroke-width="4" fill="none"/>',
+'на траве':'<path fill="#67bf4a" d="M10 56L3 24L20 40L16 9L30 35L42 6L41 38L60 18L53 56Z"/>',
+'на батуте':line('M9 38V52M32 43V58M55 38V52')+'<ellipse cx="32" cy="32" rx="28" ry="12" stroke="#318aea" stroke-width="6"/>',
+'в парке':trees+ground+'<path fill="#ffd890" d="M28 41L15 61H49L36 41Z"/>'
+});
+
+const groups=[
+'кот собака олень кролик медведь попугай енот снеговик девочка мальчик тётя рыба тигр бабушка дедушка лиса мышка лев'.split(' '),
+'бежит спит читает стоит рисует едет пьёт лежит прячется купается прыгает идёт сидит ест поёт танцует плывёт моет'.split(' '),
+'в лесу|дома|в парке|на качелях|на горке|на скамейке|на батуте|на катке|в будке|под кустом|на траве|на подушке|во дворе|на пляже|в школе|в саду|на кухне|в море'.split('|'),
+'красный жёлтый синий зелёный белый чёрный серый розовый голубой коричневый оранжевый фиолетовый круглый квадратный полосатый пятнистый большой маленький'.split(' ')];
+for(const [name,symbol] of Object.entries({'мальчик':'👦','рыба':'🐟','тигр':'🐯','бабушка':'👵','дедушка':'👴','лиса':'🦊','мышка':'🐭','лев':'🦁','на пляже':'🏖️','в школе':'🏫','в море':'🌊'}))icons[name]='<text x="32" y="51" font-size="51" font-family="Segoe UI Emoji,Apple Color Emoji,Noto Color Emoji" text-anchor="middle" stroke="none">'+symbol+'</text>';
+Object.assign(icons,{
+'идёт':head(34,9)+line('M32 19L29 36L15 58M29 36L47 57M14 35L31 21L46 34'),
+'сидит':head(31,9)+line('M29 20V38H48V57M29 24L44 30')+'<path fill="none" stroke-width="4" stroke="#a75b27" d="M15 16V59M15 44H39V59"/>',
+'ест':head(23,14)+line('M19 22V43M20 31L34 34L39 20')+'<path fill="#e99030" d="M23 45H60Q42 76 23 45"/><path d="M30 17L47 23" stroke-width="3"/><ellipse cx="32" cy="17" rx="4" ry="2"/>',
+'поёт':head(21,16)+line('M21 26V56M21 38L39 28')+'<path d="M48 24V7L60 4V21M37 40L34 23" fill="none" stroke-width="3"/><circle cx="34" cy="20" r="4"/><circle cx="44" cy="24" r="4"/><circle cx="56" cy="21" r="4"/>',
+'танцует':head(30,10)+line('M7 6L13 22L28 20L46 28L55 22M28 20L34 36L26 59M34 36L48 44L57 36')+'<path d="M46 14V4L56 2" stroke="#8d40b5" stroke-width="3" fill="none"/><circle cx="43" cy="14" r="4" fill="#8d40b5"/>',
+'плывёт':head(47,27)+line('M6 37L35 31L22 15L8 23')+'<path d="M3 44Q10 37 18 44T33 44T48 44T62 44M3 55Q10 48 18 55T33 55T48 55T62 55" stroke="#228ccd" stroke-width="4" fill="none"/>',
+'моет':'<path fill="#97bed7" d="M6 31V12H18V6H28V12H46V25H35V21H15V31Z"/><path d="M38 30V37M45 29V34" stroke="#309ae1" stroke-width="4"/><path fill="#ffd29d" d="M4 39L33 44L55 38Q62 40 55 46L36 56L4 53Z"/>',
+'в саду':trees+ground+'<g fill="#ef4141" stroke="none"><circle cx="11" cy="24" r="4"/><circle cx="22" cy="21" r="3"/><circle cx="44" cy="18" r="4"/><circle cx="54" cy="26" r="4"/></g><path fill="#b4733c" d="M20 44H43L40 58H23Z"/>',
+'на кухне':'<rect x="5" y="24" width="54" height="35" rx="3" fill="#b7d7ea"/><rect x="11" y="35" width="28" height="18" fill="#334a60"/><path fill="#eb6651" d="M11 11H37V19Q37 24 32 24H16Q11 24 11 19Z"/><path d="M7 11H41M22 7H26M45 24V59"/><circle cx="15" cy="29" r="1.5"/><circle cx="25" cy="29" r="1.5"/>'
+});
+['#ed2828','#ffdc17','#1247c1','#279641','#fff','#151515','#939393','#ff8cc8','#69cffe','#884922','#ff8620','#8f43cc'].forEach((fill,i)=>icons[groups[3][i]]='<path fill="'+fill+'" d="M5 33Q0 20 15 18Q14 1 32 10Q50 1 51 18Q67 22 58 37Q64 52 45 51Q34 65 23 53Q4 59 9 44Q0 41 5 33Z"/>');
+icons['круглый']='<circle cx="32" cy="32" r="25" fill="#fff" stroke-width="5"/>';
+icons['квадратный']='<rect x="8" y="8" width="48" height="48" fill="#fff" stroke-width="5"/>';
+icons['полосатый']='<rect x="5" y="8" width="54" height="48" rx="5" fill="#fff"/><path d="M6 18H58M6 32H58M6 46H58" stroke-width="7"/>';
+icons['пятнистый']='<rect x="5" y="8" width="54" height="48" rx="5" fill="#fff"/>'+[[16,20],[43,19],[31,32],[49,42],[16,44]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join('');
+for(const k of ['большой','маленький'])icons[k]='<circle cx="21" cy="37" r="18" fill="#b8d2ed"/><circle cx="52" cy="49" r="7" fill="#b8d2ed"/><path fill="#d92839" stroke="none" transform="translate('+(k==='большой'?'21 0':'52 21')+')" d="M-3 0H3V8H9L0 18L-9 8H-3Z"/>';
+const $=s=>document.querySelector(s),tabs=[...document.querySelectorAll('nav button')],sessions=[];
+let current=0;
+function shuffle(items){
+ const a=[...items];
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a;
+}
+function renew(){
+ const prev=sessions[current],prior=prev?.cards.map(c=>c.word)||[];
+ const pools=groups.map((g,i)=>{
+  
+  return prev?.pools[i].length?prev.pools[i]:[...shuffle(g.filter(w=>!prior.includes(w))),...shuffle(g.filter(w=>prior.includes(w)))];
+ });
+ const cards=shuffle(pools.flatMap((pool,i)=>pool.splice(0,i===current?6:2).map(word=>({word,correct:i===current}))));
+ sessions[current]={cards,pools,count:0};
+ render();
+}
+function update(){
+ const n=sessions[current].count,done=n===6;
+ $('#score').innerHTML=Array.from({length:6},(_,i)=>'<i aria-hidden="true" class="'+(i<n?'filled':'')+'"></i>').join('')+' '+n+' из 6';
+ $('#msg').className='';
+ $('#msg').textContent=done?'Все 6 найдены!':'Выбери 6 карточек.';
+ $('#again').hidden=$('#next').hidden=!done;
+ $('#next').textContent=current===3?'К первому вопросу':'Дальше';
+ if(done)for(const el of $('#grid').children)el.disabled=true;
+}
+function render(){
+ const session=sessions[current];
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+ $('h1').textContent=tabs[current].textContent;
+ $('#grid').replaceChildren(...session.cards.map(c=>{
+ const el=document.createElement('button');el.className='card';el.setAttribute('aria-label',c.word);
+ el.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#20334b" fill="#20334b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'+icons[c.word]+'</svg><span class="label">'+c.word+'</span>';
+ function mark(){el.disabled=true;el.classList.add('ok');el.setAttribute('aria-pressed','true')}
+ if(c.found)mark();
+ el.onclick=()=>{
+  if(!c.correct){
+   el.classList.add('error');setTimeout(()=>el.classList.remove('error'),850);
+   $('#msg').className='error';$('#msg').textContent='Попробуй ещё раз.';return
+  }
+  c.found=true;session.count++;mark();update();
+ };
+ return el;
+ }));
+ update();
+}
+function openScreen(i){current=i;if(sessions[i])render();else renew()}
+tabs.forEach((el,i)=>el.onclick=()=>openScreen(i));
+function mode(m){
+ $('main').dataset.mode=m;
+ for(const b of $('#modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===m));
+}
+for(const b of $('#modes').children)b.onclick=()=>mode(b.dataset.mode);
+$('#again').onclick=renew;
+$('#next').onclick=()=>{
+ const i=(current+1)%4;
+ if(sessions[i]?.count===6){current=i;renew()}else openScreen(i);
+};
+mode('both');openScreen(0);
+</script></html>
